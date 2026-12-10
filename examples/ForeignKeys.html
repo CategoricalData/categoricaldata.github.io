@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>ForeignKeys — CQL Example</title><style>body{font-family:sans-serif;margin:2em;line-height:1.4;color:#222}h1{border-bottom:1px solid #ccc;padding-bottom:.3em}pre{background:#f5f5f5;border:1px solid #ddd;padding:1em;overflow:auto;white-space:pre-wrap}table{border-collapse:collapse}a{color:#0645ad;text-decoration:none}a:hover{text-decoration:underline}</style></head><body><p><a href="index.html">← All examples</a></p><h1>example ForeignKeys</h1><pre>
-typeside Ty = empty
+typeside Ty = sql
 
 schema University = literal : Ty {
 	entities
@@ -8,6 +8,58 @@ schema University = literal : Ty {
 		worksIn    : Professor -&gt; Department
 		majoringIn : Student -&gt; Department	
 } 
+
+# The same university as its tables keep it, which is how import_csv and import_jdbc give it:
+# attributes only, a professor's department and a student's major written as a department's name.
+schema UniversityTables = literal : Ty {
+	entities
+		Professor Student Department
+	attributes
+		prof_name prof_dept : Professor -&gt; String
+		stu_name stu_major  : Student -&gt; String
+		dept_name           : Department -&gt; String
+}
+
+instance UniversityOfXTables = literal : UniversityTables {
+	generators
+		Gauss Church Euler : Professor
+		Riemann Turing Kleene : Student
+		math cs : Department
+	multi_equations
+		prof_name -&gt; {Gauss "Gauss", Church "Church", Euler "Euler"}
+		prof_dept -&gt; {Gauss "math", Church "cs", Euler "math"}
+		stu_name  -&gt; {Riemann "Riemann", Turing "Turing", Kleene "Kleene"}
+		stu_major -&gt; {Riemann "math", Turing "cs", Kleene "cs"}
+		dept_name -&gt; {math "math", cs "cs"}
+}
+
+# foreign_keys makes those columns foreign keys: a row is joined with the row whose columns on the
+# right equal its columns on the left. The query goes from UniversityTables to UniversityTables
+# with worksIn and majoringIn added.
+query AddForeignKeys = foreign_keys UniversityTables {
+	worksIn    : Professor -&gt; Department where prof_dept = dept_name
+	majoringIn : Student -&gt; Department   where stu_major = dept_name
+}
+
+instance UniversityOfXWithKeys = eval AddForeignKeys UniversityOfXTables
+
+# The attributes are dropped in favor of the foreign keys: delta along the mapping from University
+# into the schema with both keeps the entities and the foreign keys. From here the example
+# proceeds as before.
+mapping KeysOnly = literal : University -&gt; schemaOf UniversityOfXWithKeys {
+	entity
+		Professor -&gt; Professor
+	foreign_keys
+		worksIn -&gt; worksIn
+	entity
+		Student -&gt; Student
+	foreign_keys
+		majoringIn -&gt; majoringIn
+	entity
+		Department -&gt; Department
+}
+
+instance UniversityOfX = delta KeysOnly UniversityOfXWithKeys
 
 schema AdvisorMatches = literal : Ty {
 	imports
@@ -57,15 +109,5 @@ entity
 
 } 
 
-instance UniversityOfX = literal : University {
-	generators
-		Gauss Church Euler : Professor
-		Riemann Turing Kleene : Student
-		math cs : Department
-	multi_equations
-		worksIn -&gt; {Gauss math, Church cs, Euler math}
-		majoringIn -&gt; {Riemann math, Turing cs, Kleene cs}		
-}
-
 instance MatchesForUnivX = eval findMatches UniversityOfX
-</pre><hr/><h3>instance MatchesForUnivX</h3><div><table id="table528" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Department</b></caption><tr><th onclick="sortTable('table528', 0)">ID</th></tr><tr><td>0</td></tr><tr><td>1</td></tr></table><table id="table529" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Match</b></caption><tr><th onclick="sortTable('table529', 0)">ID</th><th onclick="sortTable('table529', 1)">professorOf</th><th onclick="sortTable('table529', 2)">studentOf</th></tr><tr><td>2</td><td>6</td><td>9</td></tr><tr><td>3</td><td>7</td><td>10</td></tr><tr><td>4</td><td>7</td><td>11</td></tr><tr><td>5</td><td>8</td><td>9</td></tr></table><table id="table530" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Professor</b></caption><tr><th onclick="sortTable('table530', 0)">ID</th><th onclick="sortTable('table530', 1)">worksIn</th></tr><tr><td>6</td><td>0</td></tr><tr><td>7</td><td>1</td></tr><tr><td>8</td><td>0</td></tr></table><table id="table531" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Student</b></caption><tr><th onclick="sortTable('table531', 0)">ID</th><th onclick="sortTable('table531', 1)">majoringIn</th></tr><tr><td>9</td><td>0</td></tr><tr><td>10</td><td>1</td></tr><tr><td>11</td><td>1</td></tr></table></div><br style="clear:both;"/><hr/><h3>instance UniversityOfX</h3><div><table id="table532" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Department</b></caption><tr><th onclick="sortTable('table532', 0)">ID</th></tr><tr><td>0</td></tr><tr><td>1</td></tr></table><table id="table533" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Professor</b></caption><tr><th onclick="sortTable('table533', 0)">ID</th><th onclick="sortTable('table533', 1)">worksIn</th></tr><tr><td>2</td><td>0</td></tr><tr><td>3</td><td>1</td></tr><tr><td>4</td><td>0</td></tr></table><table id="table534" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Student</b></caption><tr><th onclick="sortTable('table534', 0)">ID</th><th onclick="sortTable('table534', 1)">majoringIn</th></tr><tr><td>5</td><td>0</td></tr><tr><td>6</td><td>1</td></tr><tr><td>7</td><td>1</td></tr></table></div><br style="clear:both;"/></body></html>
+</pre><hr/><h3>instance MatchesForUnivX</h3><div><table id="table646" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Department</b></caption><tr><th onclick="sortTable('table646', 0)">ID</th></tr><tr><td>0</td></tr><tr><td>1</td></tr></table><table id="table647" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Match</b></caption><tr><th onclick="sortTable('table647', 0)">ID</th><th onclick="sortTable('table647', 1)">professorOf</th><th onclick="sortTable('table647', 2)">studentOf</th></tr><tr><td>2</td><td>6</td><td>9</td></tr><tr><td>3</td><td>7</td><td>10</td></tr><tr><td>4</td><td>7</td><td>11</td></tr><tr><td>5</td><td>8</td><td>9</td></tr></table><table id="table648" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Professor</b></caption><tr><th onclick="sortTable('table648', 0)">ID</th><th onclick="sortTable('table648', 1)">worksIn</th></tr><tr><td>6</td><td>0</td></tr><tr><td>7</td><td>1</td></tr><tr><td>8</td><td>0</td></tr></table><table id="table649" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Student</b></caption><tr><th onclick="sortTable('table649', 0)">ID</th><th onclick="sortTable('table649', 1)">majoringIn</th></tr><tr><td>9</td><td>0</td></tr><tr><td>10</td><td>1</td></tr><tr><td>11</td><td>1</td></tr></table></div><br style="clear:both;"/><hr/><h3>instance UniversityOfX</h3><div><table id="table650" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Department</b></caption><tr><th onclick="sortTable('table650', 0)">ID</th></tr><tr><td>0</td></tr><tr><td>1</td></tr></table><table id="table651" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Professor</b></caption><tr><th onclick="sortTable('table651', 0)">ID</th><th onclick="sortTable('table651', 1)">worksIn</th></tr><tr><td>2</td><td>0</td></tr><tr><td>3</td><td>1</td></tr><tr><td>4</td><td>0</td></tr></table><table id="table652" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Student</b></caption><tr><th onclick="sortTable('table652', 0)">ID</th><th onclick="sortTable('table652', 1)">majoringIn</th></tr><tr><td>5</td><td>0</td></tr><tr><td>6</td><td>1</td></tr><tr><td>7</td><td>1</td></tr></table></div><br style="clear:both;"/><hr/><h3>instance UniversityOfXTables</h3><div><table id="table653" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Department</b></caption><tr><th onclick="sortTable('table653', 0)">ID</th><th onclick="sortTable('table653', 1)">dept_name</th></tr><tr><td>0</td><td>math</td></tr><tr><td>1</td><td>cs</td></tr></table><table id="table654" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Professor</b></caption><tr><th onclick="sortTable('table654', 0)">ID</th><th onclick="sortTable('table654', 1)">prof_name</th><th onclick="sortTable('table654', 2)">prof_dept</th></tr><tr><td>2</td><td>Gauss</td><td>math</td></tr><tr><td>3</td><td>Church</td><td>cs</td></tr><tr><td>4</td><td>Euler</td><td>math</td></tr></table><table id="table655" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Student</b></caption><tr><th onclick="sortTable('table655', 0)">ID</th><th onclick="sortTable('table655', 1)">stu_name</th><th onclick="sortTable('table655', 2)">stu_major</th></tr><tr><td>5</td><td>Riemann</td><td>math</td></tr><tr><td>6</td><td>Turing</td><td>cs</td></tr><tr><td>7</td><td>Kleene</td><td>cs</td></tr></table></div><br style="clear:both;"/><hr/><h3>instance UniversityOfXWithKeys</h3><div><table id="table656" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Department</b></caption><tr><th onclick="sortTable('table656', 0)">ID</th><th onclick="sortTable('table656', 1)">dept_name</th></tr><tr><td>0</td><td>math</td></tr><tr><td>1</td><td>cs</td></tr></table><table id="table657" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Professor</b></caption><tr><th onclick="sortTable('table657', 0)">ID</th><th onclick="sortTable('table657', 1)">prof_name</th><th onclick="sortTable('table657', 2)">prof_dept</th><th onclick="sortTable('table657', 3)">worksIn</th></tr><tr><td>2</td><td>Gauss</td><td>math</td><td>0</td></tr><tr><td>3</td><td>Church</td><td>cs</td><td>1</td></tr><tr><td>4</td><td>Euler</td><td>math</td><td>0</td></tr></table><table id="table658" style="float: left; border: 1px solid black; padding: 5px; border-collapse: collapse; margin-right:10px" border="1"  cellpadding="3"><caption><b>Student</b></caption><tr><th onclick="sortTable('table658', 0)">ID</th><th onclick="sortTable('table658', 1)">stu_name</th><th onclick="sortTable('table658', 2)">stu_major</th><th onclick="sortTable('table658', 3)">majoringIn</th></tr><tr><td>5</td><td>Riemann</td><td>math</td><td>0</td></tr><tr><td>6</td><td>Turing</td><td>cs</td><td>1</td></tr><tr><td>7</td><td>Kleene</td><td>cs</td><td>1</td></tr></table></div><br style="clear:both;"/></body></html>
