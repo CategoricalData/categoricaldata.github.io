@@ -4,8 +4,7 @@
 ----------------------------------
 instance (import_jdbc sql  "jdbc_string") : schemaOf import_jdbc sql  "jdbc_string"
 	</pre>
-An instance obtained from a JDBC connection, one SQL query per entity.  The SQL code for each entity should return a table with an ID column and one column per attribute/foreign key from that table.  Note that these tables must be complete: this keyword imports a model (set of tables) of a schema, not a presentation of a model of a schema (i.e., as  literal does).  To import an instance as a theory, use the  import_as_theory option.  When the [jdbcclass] and [jdbcuri] are the empty string, their values will be determined by the  jdbc_default_class and  jdbc_default_string options.  See also import_missing_is_empty.
-<br/><br/>Appears in:<br/><br/>
+An instance obtained from a JDBC connection, one SQL query per entity.  The SQL code for each entity should return a table with an ID column and one column per attribute/foreign key from that table.  Note that these tables must be complete: this keyword imports a model (set of tables) of a schema, not a presentation of a model of a schema (i.e., as  literal does).  To import an instance as a theory, use the  import_as_theory option.  When the [jdbcclass] and [jdbcuri] are the empty string, their values will be determined by the  jdbc_default_class and  jdbc_default_string options.  See also import_missing_is_empty.<br/><br/>Appears in:<br/><br/>
 <a href="JDBCSQL.html" target="primary">JDBCSQL</a><br /><br/>Options:<br/><br/><a href="allow_empty_sorts_unsafe.html" target="primary">allow_empty_sorts_unsafe</a>
 <br/>
 <a href="allow_java_eqs_unsafe.html" target="primary">allow_java_eqs_unsafe</a>
@@ -23,8 +22,6 @@ An instance obtained from a JDBC connection, one SQL query per entity.  The SQL 
 <a href="completion_syntactic_ac.html" target="primary">completion_syntactic_ac</a>
 <br/>
 <a href="completion_unfailing.html" target="primary">completion_unfailing</a>
-<br/>
-<a href="csv_import_prefix.html" target="primary">csv_import_prefix</a>
 <br/>
 <a href="dont_verify_is_appropriate_for_prover_unsafe.html" target="primary">dont_verify_is_appropriate_for_prover_unsafe</a>
 <br/>
