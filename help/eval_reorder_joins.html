@@ -1,6 +1,6 @@
 <html><head>
 <link rel="stylesheet" href="../css/nstyle.css"></head><body><h1>option eval_reorder_joins</h1>
-<pre>Default: true</pre>Sets whether or not it is permissible for CQL to choose a join order based on exhaustive order enumeration under a heuristic cost metric.<br/><br/>Keyword:</br><br/>			<a href="transformeval.html" target="primary">eval</a><br />
+<pre>Default: true</pre>Sets whether CQL chooses the order in which it joins the variables of a FROM clause: the next one is always the one that leaves the fewest rows, by count.  When false, the order is that of the FROM clause.<br/><br/>Keyword:</br><br/>			<a href="transformeval.html" target="primary">eval</a><br />
 			<a href="instanceeval.html" target="primary">eval</a><br />
 			<a href="transformunit_query.html" target="primary">unit_query</a><br />
 			<a href="transformcounit_query.html" target="primary">counit_query</a><br />
